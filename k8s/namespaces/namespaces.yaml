@@ -1,0 +1,31 @@
+﻿apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments
+  labels:
+    project: finserv-digital
+    team: payments
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: risk
+  labels:
+    project: finserv-digital
+    team: risk
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: customer
+  labels:
+    project: finserv-digital
+    team: customer
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform
+  labels:
+    project: finserv-digital
+    team: platform

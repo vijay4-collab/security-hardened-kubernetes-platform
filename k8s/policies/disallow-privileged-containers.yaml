@@ -1,4 +1,4 @@
-﻿apiVersion: policies.kyverno.io/v1
+apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
   name: disallow-privileged-containers
@@ -25,7 +25,8 @@ spec:
           - pods
   matchConditions:
     - name: application-namespaces-only
-      expression: object.metadata.namespace in ['payments', 'risk', 'customer', 'platform']
+      expression: >-
+        object.metadata.namespace in ['payments', 'risk', 'customer', 'platform']
   validations:
     - expression: >
         (object.spec.containers +

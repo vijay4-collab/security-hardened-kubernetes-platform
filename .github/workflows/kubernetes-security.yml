@@ -1,0 +1,39 @@
+﻿name: Kubernetes Security Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Kubernetes Manifests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install validation tools
+        run: |
+          python -m pip install yamllint
+          curl -L -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz
+          tar -xzf kubeconform.tar.gz kubeconform
+          sudo install kubeconform /usr/local/bin/kubeconform
+
+      - name: Validate YAML syntax
+        run: yamllint -d relaxed k8s
+
+      - name: Validate Kubernetes manifests
+        run: |
+          find k8s -type f \( -name "*.yaml" -o -name "*.yml" \) -print0 |
+          xargs -0 -r kubeconform -strict -summary -ignore-missing-schemas

@@ -1,0 +1,8 @@
+﻿customRules:
+  custom-rules.yaml: |-
+    - rule: Detect Custom Test File Write
+      desc: Detect writes to a designated test file inside containers
+      condition: open_write and fd.name = /tmp/falco-custom-test.txt and container
+      output: "Custom Falco Alert: File write detected (process=%proc.name file=%fd.name)"
+      priority: WARNING
+      tags: [filesystem, container]

@@ -1,0 +1,22 @@
+﻿apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-customer-to-payments-egress
+  namespace: customer
+spec:
+  podSelector:
+    matchLabels:
+      app: mtls-client
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: payments
+          podSelector:
+            matchLabels:
+              app: payments-app
+      ports:
+        - protocol: TCP
+          port: 80

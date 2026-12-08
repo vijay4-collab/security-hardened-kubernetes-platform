@@ -1,0 +1,8 @@
+# Vault local development configuration
+vault/values-dev.yaml
+vault/kubernetes-ca.crt
+
+# Local environment and secret files
+.env
+.env.*
+*.token

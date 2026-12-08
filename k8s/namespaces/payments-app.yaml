@@ -1,11 +1,12 @@
-
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: payments-app
   namespace: payments
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: payments-app
@@ -23,7 +24,7 @@ spec:
       serviceAccountName: payments-app
       containers:
         - name: payments-app
-          image: nginx:1.27
+          image: nginx:stable
           ports:
             - containerPort: 80
           resources:

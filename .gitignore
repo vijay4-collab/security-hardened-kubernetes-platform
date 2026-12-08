@@ -1,4 +1,4 @@
-# Vault local development configuration
+﻿# Vault local development configuration
 vault/values-dev.yaml
 vault/kubernetes-ca.crt
 
@@ -6,3 +6,12 @@ vault/kubernetes-ca.crt
 .env
 .env.*
 *.token
+
+# Cosign private signing key
+cosign.key
+
+# Local security scan report
+trivy-report.json
+
+# Temporary Kubernetes patch
+deployment-patch.json

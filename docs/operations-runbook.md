@@ -252,3 +252,83 @@ Important limitations include:
 ## 16. Conclusion
 
 This runbook provides operational procedures for the FinServ Digital Kubernetes platform, including application management, networking, secrets management, service mesh security, autoscaling, monitoring, and runtime protection.
+
+## 17. Prometheus Scrape and Metrics Validation
+
+### Start Prometheus port forwarding
+
+Run the following command and keep the PowerShell window open:
+
+    kubectl port-forward --address 127.0.0.1 -n monitoring svc/prometheus-server 9090:80
+
+Open Prometheus at:
+
+    http://127.0.0.1:9090
+
+### Check Prometheus target health
+
+Use the Prometheus Targets API:
+
+    Invoke-RestMethod http://127.0.0.1:9090/api/v1/targets |
+      Select-Object -ExpandProperty data |
+      Select-Object -ExpandProperty activeTargets |
+      Select-Object @{Name='Job';Expression={$_.labels.job}}, health, scrapeUrl
+
+All expected active targets should report UP.
+
+### Verify Payments metrics scraping
+
+Check the Payments pod metrics target:
+
+    Invoke-RestMethod http://127.0.0.1:9090/api/v1/targets |
+      Select-Object -ExpandProperty data |
+      Select-Object -ExpandProperty activeTargets |
+      Where-Object { $_.scrapeUrl -like '*/stats/prometheus' } |
+      Select-Object scrapeUrl, health, lastError
+
+The Payments metrics endpoint should report UP.
+
+### Query Envoy metrics
+
+Check Envoy proxy health:
+
+    Invoke-RestMethod 'http://127.0.0.1:9090/api/v1/query?query=envoy_server_live'
+
+Check completed upstream request counters:
+
+    Invoke-RestMethod 'http://127.0.0.1:9090/api/v1/query?query=envoy_cluster_upstream_rq_completed'
+
+Filter request counters for Payments:
+
+    Invoke-RestMethod 'http://127.0.0.1:9090/api/v1/query?query=envoy_cluster_upstream_rq_completed%7Bapp%3D%22payments-app%22%7D'
+
+These metrics provide visibility into Envoy proxy health and completed upstream request activity.
+
+### NetworkPolicy for Prometheus metrics
+
+The Payments namespace uses a dedicated NetworkPolicy:
+
+    kubectl describe networkpolicy allow-prometheus-to-payments-metrics -n payments
+
+The policy allows ingress to TCP port 15020 only from Prometheus server pods in the monitoring namespace, targeting Payments application pods.
+
+When metrics scraping fails, inspect:
+
+- Prometheus target health and lastError.
+- Prometheus pod readiness.
+- Payments pod labels and metrics endpoint.
+- NetworkPolicy namespace and pod selectors.
+- TCP port 15020 connectivity.
+
+### Validation record
+
+On December 18, 2026, the local Minikube environment was validated successfully:
+
+- All 12 active Prometheus targets reported UP.
+- Payments pod metrics scraping reported UP.
+- Prometheus returned the Payments `up` time series.
+- Envoy server metrics were available for customer and Payments workloads.
+- Completed upstream request counters were queryable for Payments.
+- The dedicated Prometheus metrics NetworkPolicy was applied and verified.
+
+These results represent a validation snapshot, not a guarantee of future cluster health. Repeat the checks after significant configuration changes or cluster restarts.

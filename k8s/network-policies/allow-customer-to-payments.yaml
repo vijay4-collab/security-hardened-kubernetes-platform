@@ -1,4 +1,4 @@
-﻿apiVersion: networking.k8s.io/v1
+apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: allow-customer-to-payments
@@ -19,4 +19,4 @@ spec:
               app: mtls-client
       ports:
         - protocol: TCP
-          port: 80
+          port: 8080

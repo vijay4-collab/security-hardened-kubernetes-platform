@@ -93,6 +93,20 @@ When connectivity fails, check:
 - Whether the correct namespace and pod labels are used.
 - Whether required cross-namespace communication is configured.
 
+### Verify customer-to-payments connectivity
+
+Run an HTTP request from the customer namespace to the Payments Service:
+
+    kubectl exec -n customer mtls-client -c curl -- sh -c "curl -sS --connect-timeout 5 --max-time 10 -o /dev/null -w 'HTTP_STATUS=%{http_code}\n' http://payments-service.payments.svc.cluster.local/"
+
+Expected result:
+
+    HTTP_STATUS=200
+
+Repeat the request three times to confirm stable connectivity. All three requests should return HTTP 200.
+
+This verifies DNS resolution, service connectivity, Envoy request forwarding, and a successful Payments application response. The Payments namespace has strict mTLS configured; use Envoy telemetry or TLS connection evidence to independently verify successful mTLS handshakes.
+
 ## 7. Vault Troubleshooting
 
 Check Vault pods:

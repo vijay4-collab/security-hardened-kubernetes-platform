@@ -25,7 +25,7 @@ spec:
       serviceAccountName: payments-app
       containers:
         - name: payments-app
-          image: nginxinc/nginx-unprivileged:stable
+          image: nginx/nginx-unprivileged@sha256:2e6af0f5fe0b4ae3d968dbde9b5c14e34fded0cf460de666b3259df88fb5ffd2
           ports:
             - containerPort: 8080
           securityContext:

@@ -26,7 +26,8 @@ spec:
   matchConditions:
     - name: application-namespaces-only
       expression: >-
-        object.metadata.namespace in ['payments', 'risk', 'customer', 'platform']
+        object.metadata.namespace in
+        ['payments', 'risk', 'customer', 'platform']
   validations:
     - expression: >
         (object.spec.containers +

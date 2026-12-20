@@ -21,3 +21,9 @@ vault-config-backup.yaml
 
 # New Cosign private signing key
 cosign-new.key
+
+# Temporary backups and local vulnerability scan reports
+*.bak
+*.backup
+nginx-new-*.json
+trivy-*-report.json

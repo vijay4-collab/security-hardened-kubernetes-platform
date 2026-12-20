@@ -1,10 +1,10 @@
-﻿# Security-Hardened Kubernetes Platform for FinServ Digital
+# Security-Hardened Kubernetes Platform for FinServ Digital
 
 ## 1. Project Overview
 
 This project demonstrates the design and implementation of a security-hardened Kubernetes platform for FinServ Digital, a financial services organization.
 
-The business scenario represents an environment supporting approximately 2.4 million users, 180,000 daily transactions, and 20 microservices.
+The fictional business scenario represents approximately 2.4 million users, 180,000 daily transactions, and 20 microservices. These figures are hypothetical design assumptions and have not been validated through production-scale load testing.
 
 The platform focuses on securing containerized workloads, isolating application teams, protecting sensitive information, monitoring runtime activity, and maintaining application availability.
 
@@ -58,7 +58,7 @@ The main components are:
 6. Policy layer: Kyverno admission policies.
 7. Runtime security layer: Falco detection.
 8. Monitoring layer: Prometheus and Grafana.
-9. Automation layer: GitHub Actions validation pipeline.
+9. Automation layer: GitHub Actions workflow for YAML linting and Kubernetes manifest validation only; image scanning, signing, and deployment are not automated.
 
 ## 5. Key Architecture and Design Decisions
 
@@ -221,13 +221,15 @@ The platform includes practical validation of its security controls.
 
 ### Service Mesh Security
 
-- Enabled Istio sidecar injection.
-- Configured strict mTLS for Payments workloads.
+- Enabled Istio sidecar injection for the configured application workloads.
+- Configured strict mTLS for the Payments workload.
+- Validated Customer-to-Payments communication through the mTLS-enabled service path.
 
 ### Container Image Security
 
-- Scanned container images using Trivy.
-- Generated and verified image signatures using Cosign.
+- Scanned container images using Trivy and identified vulnerabilities requiring ongoing remediation.
+- Generated and verified a signature for a previously used Payments image using Cosign.
+- The current Payments image is digest-pinned but has not been signed with the new Cosign key.
 
 ### Runtime and Policy Security
 
@@ -250,10 +252,10 @@ The platform includes practical validation of its security controls.
 The current implementation is a local demonstration platform. The following limitations must be considered before production adoption:
 
 1. Minikube is used instead of a production-managed Kubernetes environment.
-2. Vault runs in development mode without persistent storage.
+2. The Payments workload uses Vault Agent integration with Kubernetes authentication. The project also includes a persistent Vault instance using standalone file storage backed by a 10Gi PVC. TLS is disabled on the persistent Vault instance. Production-grade high availability, secure unsealing, audit logging, backups, and recovery procedures remain to be implemented and validated.
 3. Prometheus and Grafana do not have persistent storage configured.
-4. Pod Security Standards are configured in audit and warning modes rather than enforcement mode.
-5. Kyverno policy validation is demonstrated in audit mode.
+4. Pod Security Standards namespace labels use Audit and Warn modes; Enforce mode is not enabled.
+5. Kyverno policies operate in Audit mode and report policy violations without blocking non-compliant workloads.
 6. CI/CD does not yet automate Trivy scanning, Cosign signing, and deployment.
 7. Production-grade backup and disaster recovery are not implemented.
 8. High availability and disaster recovery have not been validated.
@@ -282,7 +284,7 @@ The Security-Hardened Kubernetes Platform for FinServ Digital demonstrates how m
 
 The project implements namespace isolation, access control, network security, secrets management, service-to-service encryption, image security, admission policies, runtime threat detection, monitoring, and autoscaling.
 
-It provides a practical foundation for understanding Kubernetes security and identifies the additional work required before production deployment.
+The project provides a practical educational foundation for understanding Kubernetes security controls. It demonstrates selected security implementations in a local environment and identifies the additional engineering, validation, and operational work required before production deployment.
 
 ## 11. Project Repository
 
